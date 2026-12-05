@@ -10,31 +10,32 @@
     <!-- Экран входа -->
     <div id="login-screen">
         <h2>🔒 Вход</h2>
-        <img src="vxod.gif" style="width: 100%; max-width: 250px; display: block; margin: 20px auto 30px auto;"> <!-- Гифка с отступами -->
         <input type="password" id="password-input" placeholder="Введите пароль">
         <button id="login-btn">Войти</button>
         <p id="login-error" style="color:red;"></p>
+        <img src="vxod.gif" style="width: 100%; max-width: 250px; display: block; margin: 20px auto 30px auto;">
     </div>
 
     <!-- Экран выбора аватарки -->
     <div id="avatar-screen" style="display:none; padding: 20px; text-align: center;">
         <h3>Выберите аватарку</h3>
-        <div id="avatars-container" style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
-            <img src="avatars/avatar1.PNG" class="avatar-option" width="200" style="cursor:pointer; border-radius: 50%;">
-            <img src="avatars/avatar2.PNG" class="avatar-option" width="200" style="cursor:pointer; border-radius: 50%;">
-            <img src="avatars/avatar3.PNG" class="avatar-option" width="200" style="cursor:pointer; border-radius: 50%;">
+        <div id="avatars-container" style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+            <img src="avatars/avatar1.PNG" class="avatar-option" width="180" style="cursor:pointer; border-radius: 50%;">
+            <img src="avatars/avatar2.PNG" class="avatar-option" width="180" style="cursor:pointer; border-radius: 50%;">
+            <img src="avatars/avatar3.PNG" class="avatar-option" width="180" style="cursor:pointer; border-radius: 50%;">
         </div>
     </div>
 
     <!-- Экран чата -->
     <div id="chat-screen" style="display:none;">
-        <div id="chat-header" style="background: rgba(255,255,255,0.8); padding: 10px; display: flex; align-items: center; border-bottom: 1px solid #ccc;">
-            <img id="header-avatar" src="" style="width: 40px; height: 40px; border-radius: 50%; margin-right: 10px; display: none;">
-            <span id="header-name" style="font-weight: bold; font-size: 18px;"></span>
+        <!-- Красивая плашка профиля (вместо белой шапки) -->
+        <div id="chat-header" style="background: rgba(255, 255, 255, 0.7); padding: 8px 15px; display: flex; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.1); backdrop-filter: blur(5px);">
+            <img id="header-avatar" src="" style="width: 35px; height: 35px; border-radius: 50%; margin-right: 10px; display: none;">
+            <span id="header-name" style="font-weight: bold; font-size: 16px; color: #333;"></span>
         </div>
 
         <div id="messages"></div>
-        <div id="typing-indicator" style="display:none; padding: 5px 10px; color: gray; font-style: italic; font-size: 16px;">Кто-то печатает...</div>
+        <div id="typing-indicator" style="display:none; padding: 5px 10px; color: gray; font-style: italic; font-size: 14px; background: rgba(255,255,255,0.5);">Кто-то печатает...</div>
         
         <div id="input-area">
             <button id="emoji-btn" style="background:none; border:none; font-size:24px; cursor:pointer; margin-right: 5px;">😊</button>
@@ -45,6 +46,7 @@
         </div>
     </div>
 
+    <!-- Всплывающее окно со смайликами -->
     <div id="emoji-popup" style="display:none; position:fixed; bottom: 70px; right: 10px; background: white; padding: 10px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.2); z-index: 1000; flex-wrap: wrap; width: 200px;">
         <span class="emoji" style="font-size: 24px; cursor:pointer; margin: 5px;">😊</span>
         <span class="emoji" style="font-size: 24px; cursor:pointer; margin: 5px;">😂</span>

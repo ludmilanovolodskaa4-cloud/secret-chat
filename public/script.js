@@ -9,7 +9,7 @@ document.addEventListener('selectstart', (e) => e.preventDefault());
 window.addEventListener('blur', () => { document.body.style.filter = 'blur(20px)'; document.body.style.opacity = '0.1'; });
 window.addEventListener('focus', () => { document.body.style.filter = 'none'; document.body.style.opacity = '1'; });
 
-// Вход (с запоминанием профиля)
+// Вход (теперь ВСЕГДА показывает выбор аватарки)
 document.getElementById('login-btn').onclick = async () => {
     const pwd = document.getElementById('password-input').value;
     const res = await fetch('/login', {
@@ -20,18 +20,7 @@ document.getElementById('login-btn').onclick = async () => {
     const data = await res.json();
     if (data.success) {
         document.getElementById('login-screen').style.display = 'none';
-        
-        // ПРОВЕРКА: Если аватарка уже выбрана ранее, пропускаем выбор
-        const savedAvatar = localStorage.getItem('myAvatar');
-        if (savedAvatar) {
-            document.getElementById('chat-screen').style.display = 'flex';
-            document.getElementById('header-avatar').src = savedAvatar;
-            document.getElementById('header-avatar').style.display = 'block';
-            document.getElementById('header-name').textContent = myName;
-        } else {
-            // Если не выбрана, показываем выбор
-            document.getElementById('avatar-screen').style.display = 'block';
-        }
+        document.getElementById('avatar-screen').style.display = 'block'; // Всегда показываем выбор
     } else {
         document.getElementById('login-error').textContent = 'Неверный пароль!';
     }
@@ -42,7 +31,7 @@ document.querySelectorAll('.avatar-option').forEach(img => {
     img.onclick = () => {
         img.classList.add('clicked');
         setTimeout(() => {
-            localStorage.setItem('myAvatar', img.src); // Запоминаем навсегда
+            localStorage.setItem('myAvatar', img.src);
             document.getElementById('avatar-screen').style.display = 'none';
             document.getElementById('chat-screen').style.display = 'flex';
             document.getElementById('header-avatar').src = img.src;
@@ -52,7 +41,7 @@ document.querySelectorAll('.avatar-option').forEach(img => {
     };
 });
 
-// Отрисовка сообщений
+// Отрисовка
 function addMessage(msg) {
     const div = document.createElement('div');
     const isMe = msg.sender === myName;
@@ -99,7 +88,6 @@ function addMessage(msg) {
     document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
 }
 
-// История и новые сообщения
 socket.on('history', (msgs) => {
     document.getElementById('messages').innerHTML = '';
     msgs.forEach(addMessage);
@@ -131,15 +119,25 @@ document.getElementById('file-input').onchange = async (e) => {
     e.target.value = '';
 };
 
-// Эмодзи и Печатает
+// Смайлики (закрываются при выборе)
 document.querySelectorAll('.emoji').forEach(span => {
     span.onclick = () => {
         const input = document.getElementById('message-input');
         input.value += span.textContent;
         input.focus();
+        document.getElementById('emoji-popup').style.display = 'none'; // Закрываем
     };
 });
 
+// Кнопка смайликов
+const emojiBtn = document.getElementById('emoji-btn');
+const emojiPopup = document.getElementById('emoji-popup');
+emojiBtn.onclick = () => { emojiPopup.style.display = emojiPopup.style.display === 'flex' ? 'none' : 'flex'; };
+document.addEventListener('click', (e) => {
+    if (!emojiBtn.contains(e.target) && !emojiPopup.contains(e.target)) emojiPopup.style.display = 'none';
+});
+
+// Индикатор печати
 const messageInput = document.getElementById('message-input');
 const typingIndicator = document.getElementById('typing-indicator');
 messageInput.addEventListener('input', () => socket.emit('typing', myName));
@@ -150,11 +148,4 @@ socket.on('typing', (name) => {
         clearTimeout(window.typingTimer);
         window.typingTimer = setTimeout(() => { typingIndicator.style.display = 'none'; }, 1500);
     }
-});
-
-const emojiBtn = document.getElementById('emoji-btn');
-const emojiPopup = document.getElementById('emoji-popup');
-emojiBtn.onclick = () => { emojiPopup.style.display = emojiPopup.style.display === 'flex' ? 'none' : 'flex'; };
-document.addEventListener('click', (e) => {
-    if (!emojiBtn.contains(e.target) && !emojiPopup.contains(e.target)) emojiPopup.style.display = 'none';
 });
