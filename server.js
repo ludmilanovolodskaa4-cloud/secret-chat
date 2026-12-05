@@ -15,15 +15,19 @@ const pool = new Pool({
   ssl: { rejectUnauthorized: false }
 });
 
-// Таблица (без изменения и удаления)
+// Создаем таблицу (добавлена колонка avatar)
 pool.query(`CREATE TABLE IF NOT EXISTS messages (
     id SERIAL PRIMARY KEY,
     text TEXT,
     sender TEXT,
     fileUrl TEXT,
     fileType TEXT,
+    avatar TEXT,
     time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )`).catch(err => console.log(err));
+
+// Если таблица уже существовала, добавляем колонку avatar (на случай старой базы)
+pool.query(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS avatar TEXT`).catch(err => console.log(err));
 
 app.use(express.static(__dirname + '/public'));
 
@@ -61,8 +65,8 @@ io.on('connection', (socket) => {
     });
 
     socket.on('chat message', (data) => {
-        const { text, sender, fileUrl, fileType } = data;
-        pool.query("INSERT INTO messages (text, sender, fileUrl, fileType) VALUES ($1, $2, $3, $4) RETURNING *", [text, sender, fileUrl, fileType], (err, result) => {
+        const { text, sender, fileUrl, fileType, avatar } = data;
+        pool.query("INSERT INTO messages (text, sender, fileUrl, fileType, avatar) VALUES ($1, $2, $3, $4, $5) RETURNING *", [text, sender, fileUrl, fileType, avatar], (err, result) => {
             if (!err) {
                 io.emit('chat message', result.rows[0]);
             }

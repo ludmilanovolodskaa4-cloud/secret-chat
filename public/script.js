@@ -7,7 +7,7 @@ document.addEventListener('cut', (e) => e.preventDefault());
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('selectstart', (e) => e.preventDefault());
 
-// Защита от скриншота на Android (при потере фокуса страница темнеет)
+// Защита от скриншота на Android
 window.addEventListener('blur', () => {
     document.body.style.filter = 'blur(20px)';
     document.body.style.opacity = '0.1';
@@ -16,7 +16,6 @@ window.addEventListener('focus', () => {
     document.body.style.filter = 'none';
     document.body.style.opacity = '1';
 });
-
 
 // Вход
 document.getElementById('login-btn').onclick = async () => {
@@ -38,45 +37,68 @@ document.getElementById('login-btn').onclick = async () => {
 // Выбор аватарки
 document.querySelectorAll('.avatar-option').forEach(img => {
     img.onclick = () => {
-        img.classList.add('clicked'); // Увеличение
+        img.classList.add('clicked');
         setTimeout(() => {
             localStorage.setItem('myAvatar', img.src);
             document.getElementById('avatar-screen').style.display = 'none';
             document.getElementById('chat-screen').style.display = 'flex';
             
-            // Настраиваем шапку
             const headerAvatar = document.getElementById('header-avatar');
             const headerName = document.getElementById('header-name');
             headerAvatar.src = img.src;
             headerAvatar.style.display = 'block';
             headerName.textContent = myName;
-        }, 500); // 500 мс задержка, чтобы вы успели увидеть увеличение (можно поменять на 2000 для 2 секунд)
+        }, 500);
     };
 });
 
 // Отрисовка сообщений
 function addMessage(msg) {
     const div = document.createElement('div');
-    div.className = 'message ' + (msg.sender === myName ? 'my-message' : 'their-message');
+    const isMe = msg.sender === myName;
+    div.className = 'message-container ' + (isMe ? 'my-container' : 'their-container');
     
-    if (msg.text) {
-        const p = document.createElement('p');
-        p.textContent = msg.sender + ': ' + msg.text;
-        div.appendChild(p);
+    if (!isMe) {
+        const av = document.createElement('img');
+        av.src = msg.avatar || 'avatars/avatar1.PNG';
+        av.className = 'chat-avatar';
+        div.appendChild(av);
     }
+
+    const content = document.createElement('div');
+    content.className = 'message-content ' + (isMe ? 'my-message' : 'their-message');
+    
+    const nameSpan = document.createElement('div');
+    nameSpan.className = 'sender-name';
+    nameSpan.textContent = msg.sender;
+    nameSpan.style.color = isMe ? '#007bff' : '#e53935';
+    content.appendChild(nameSpan);
+
+    if (msg.text) {
+        const p = document.createElement('div');
+        p.className = 'message-text';
+        p.textContent = msg.text;
+        content.appendChild(p);
+    }
+
     if (msg.fileUrl) {
         if (msg.fileType === 'image') {
             const img = document.createElement('img');
             img.src = msg.fileUrl;
-            img.style.pointerEvents = 'none'; // Нельзя сохранить картинку
-            div.appendChild(img);
+            img.style.maxWidth = '100%';
+            img.style.borderRadius = '10px';
+            content.appendChild(img);
         } else {
             const vid = document.createElement('video');
             vid.src = msg.fileUrl;
             vid.controls = true;
-            div.appendChild(vid);
+            vid.style.maxWidth = '100%';
+            vid.style.borderRadius = '10px';
+            content.appendChild(vid);
         }
     }
+
+    div.appendChild(content);
     document.getElementById('messages').appendChild(div);
     document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
 }
@@ -91,8 +113,9 @@ socket.on('chat message', (msg) => addMessage(msg));
 // Отправка текста
 document.getElementById('send-btn').onclick = () => {
     const text = document.getElementById('message-input').value;
+    const myAvatar = localStorage.getItem('myAvatar') || '';
     if (text.trim()) {
-        socket.emit('chat message', { text: text, sender: myName });
+        socket.emit('chat message', { text: text, sender: myName, avatar: myAvatar });
         document.getElementById('message-input').value = '';
     }
 };
@@ -106,7 +129,8 @@ document.getElementById('file-input').onchange = async (e) => {
     const res = await fetch('/upload', { method: 'POST', body: formData });
     const data = await res.json();
     if (data.url) {
-        socket.emit('chat message', { fileUrl: data.url, fileType: data.type, sender: myName });
+        const myAvatar = localStorage.getItem('myAvatar') || '';
+        socket.emit('chat message', { fileUrl: data.url, fileType: data.type, sender: myName, avatar: myAvatar });
     }
     e.target.value = '';
 };
@@ -119,6 +143,7 @@ document.querySelectorAll('.emoji').forEach(span => {
         input.focus();
     };
 });
+
 // --- ИНДИКАТОР ПЕЧАТИ ---
 const messageInput = document.getElementById('message-input');
 const typingIndicator = document.getElementById('typing-indicator');
@@ -137,6 +162,7 @@ socket.on('typing', (name) => {
         }, 1500);
     }
 });
+
 // --- КНОПКА ЭМОДЗИ ---
 const emojiBtn = document.getElementById('emoji-btn');
 const emojiPopup = document.getElementById('emoji-popup');
@@ -145,7 +171,6 @@ emojiBtn.onclick = () => {
     emojiPopup.style.display = emojiPopup.style.display === 'flex' ? 'none' : 'flex';
 };
 
-// Закрыть при клике мимо
 document.addEventListener('click', (e) => {
     if (!emojiBtn.contains(e.target) && !emojiPopup.contains(e.target)) {
         emojiPopup.style.display = 'none';
