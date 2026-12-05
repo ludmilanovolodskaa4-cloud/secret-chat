@@ -109,3 +109,21 @@ document.querySelectorAll('.emoji').forEach(span => {
         input.focus();
     };
 });
+// --- ИНДИКАТОР ПЕЧАТИ ---
+const messageInput = document.getElementById('message-input');
+const typingIndicator = document.getElementById('typing-indicator');
+
+messageInput.addEventListener('input', () => {
+    socket.emit('typing', myName);
+});
+
+socket.on('typing', (name) => {
+    if (name !== myName) {
+        typingIndicator.style.display = 'block';
+        typingIndicator.textContent = name + ' суетит чета...';
+        clearTimeout(window.typingTimer);
+        window.typingTimer = setTimeout(() => {
+            typingIndicator.style.display = 'none';
+        }, 1500);
+    }
+});
