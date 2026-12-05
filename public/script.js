@@ -132,9 +132,12 @@ document.getElementById('send-btn').onclick = async () => {
             const data = await res.json();
             if (data.url) {
                 socket.emit('chat message', { fileUrl: data.url, fileType: data.type, sender: myName, avatar: myAvatar });
+            } else {
+                alert("Сервер не принял фото: " + (data.error || "неизвестно"));
             }
         } catch (err) {
-            alert("Ошибка загрузки фото.");
+            alert("Ошибка сети при отправке фото. Проверьте, не спит ли сервер Render.");
+            console.log(err);
         }
         selectedFile = null;
         document.getElementById('preview-area').style.display = 'none';

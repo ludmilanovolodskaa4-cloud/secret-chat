@@ -2,6 +2,7 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const multer = require('multer');
+const path = require('path');
 const { Pool } = require('pg');
 
 const app = express();
@@ -26,8 +27,8 @@ pool.query(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS avatar TEXT`).catch(er
 
 app.use(express.static(__dirname + '/public'));
 
-// Храним фото в памяти, а не на диске
-const upload = multer({ storage: multer.memoryStorage() });
+// Вот здесь мы разрешаем ЛЮБЫЕ файлы и держим их в памяти
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } }); // до 10 МБ
 
 const SECRET_PASSWORD = "пуся";
 
@@ -36,6 +37,7 @@ app.post('/login', express.json(), (req, res) => {
     else res.json({ success: false });
 });
 
+// Обработка загрузки фото
 app.post('/upload', upload.single('file'), (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'Файл не загружен' });
     const base64Image = req.file.buffer.toString('base64');
@@ -53,6 +55,7 @@ io.on('connection', (socket) => {
         const { text, sender, fileUrl, fileType, avatar } = data;
         pool.query("INSERT INTO messages (text, sender, fileUrl, fileType, avatar) VALUES ($1, $2, $3, $4, $5) RETURNING *", [text, sender, fileUrl, fileType, avatar], (err, result) => {
             if (!err) io.emit('chat message', result.rows[0]);
+            else console.log(err);
         });
     });
 
