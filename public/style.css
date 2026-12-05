@@ -20,7 +20,16 @@ body { font-family: sans-serif; margin: 0; padding: 0; background: #f0f0f0; heig
 .their-message { background: #fff; border-bottom-left-radius: 2px; }
 .sender-name { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
 .message-text { font-size: 16px; color: #000; word-wrap: break-word; }
-.message-content img, .message-content video { max-width: 100%; border-radius: 10px; margin-top: 5px; display: block; }
+
+/* Аккуратные фото, как в тг */
+.message-content img, .message-content video { 
+    max-width: 200px; 
+    max-height: 250px;
+    border-radius: 10px; 
+    margin-top: 5px; 
+    display: block; 
+    object-fit: cover; 
+}
 
 .avatar-option { transition: transform 0.3s ease; }
 .avatar-option.clicked { transform: scale(1.3); }

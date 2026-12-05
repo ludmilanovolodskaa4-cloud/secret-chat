@@ -27,7 +27,7 @@ pool.query(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS avatar TEXT`).catch(er
 
 app.use(express.static(__dirname + '/public'));
 
-// ХРАНИМ ФОТО В ПАМЯТИ (чтобы Render их не стирал)
+// ХРАНИМ ФОТО В ПАМЯТИ
 const upload = multer({ storage: multer.memoryStorage() });
 
 const SECRET_PASSWORD = "пуся";
@@ -37,15 +37,11 @@ app.post('/login', express.json(), (req, res) => {
     else res.json({ success: false });
 });
 
-// Отдаём фото прямо из памяти
 app.post('/upload', upload.single('file'), (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'Файл не загружен' });
-    
-    // Превращаем файл в base64 строку, которую можно хранить в базе
     const base64Image = req.file.buffer.toString('base64');
     const fileUrl = `data:${req.file.mimetype};base64,${base64Image}`;
     const fileType = req.file.mimetype.startsWith('image') ? 'image' : 'video';
-    
     res.json({ url: fileUrl, type: fileType });
 });
 

@@ -77,7 +77,6 @@ function addMessage(msg) {
         }
     }
 
-    // Для телефона: долгое нажатие (500мс) вызывает меню
     if (isMe) {
         let pressTimer = null;
         const showMenu = (e) => {
@@ -89,12 +88,8 @@ function addMessage(msg) {
                 if (newText !== null) textDiv.textContent = newText;
             }
         };
-
-        content.addEventListener('contextmenu', showMenu); // Для компьютера
-        
-        content.addEventListener('touchstart', (e) => {
-            pressTimer = setTimeout(() => showMenu(e), 500);
-        });
+        content.addEventListener('contextmenu', showMenu);
+        content.addEventListener('touchstart', (e) => { pressTimer = setTimeout(() => showMenu(e), 500); });
         content.addEventListener('touchend', () => clearTimeout(pressTimer));
         content.addEventListener('touchmove', () => clearTimeout(pressTimer));
     }
@@ -132,7 +127,7 @@ document.getElementById('file-input').onchange = async (e) => {
             socket.emit('chat message', { fileUrl: data.url, fileType: data.type, sender: myName, avatar: myAvatar });
         }
     } catch (err) {
-        alert("Ошибка загрузки фото. Попробуй еще раз.");
+        alert("Ошибка загрузки фото.");
     }
     e.target.value = '';
 };

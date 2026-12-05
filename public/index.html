@@ -37,8 +37,8 @@
             <button id="emoji-btn" style="background:none; border:none; font-size:24px; cursor:pointer; margin-right: 5px;">😊</button>
             <input type="text" id="message-input" placeholder="Сообщение...">
             <label for="file-input" id="file-label">📎</label>
-            <!-- capture="filesystem" помогает открыть галерею на телефоне -->
-            <input type="file" id="file-input" accept="image/*" capture="filesystem" style="display:none;">
+            <!-- Без capture, чтобы можно было выбрать из галереи -->
+            <input type="file" id="file-input" accept="image/*" style="display:none;">
             <button id="send-btn">➤</button>
         </div>
     </div>
