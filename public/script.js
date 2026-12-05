@@ -65,16 +65,13 @@ function addMessage(msg) {
     content.appendChild(textDiv);
 
     if (msg.fileUrl) {
-        if (msg.fileType === 'image') {
-            const img = document.createElement('img');
-            img.src = msg.fileUrl;
-            content.appendChild(img);
-        } else {
-            const vid = document.createElement('video');
-            vid.src = msg.fileUrl;
-            vid.controls = true;
-            content.appendChild(vid);
-        }
+        const img = document.createElement('img');
+        img.src = msg.fileUrl;
+        img.onclick = () => {
+            const win = window.open();
+            win.document.write('<img src="' + msg.fileUrl + '" style="max-width:100%">');
+        };
+        content.appendChild(img);
     }
 
     if (isMe) {
@@ -105,31 +102,48 @@ socket.on('history', (msgs) => {
 });
 socket.on('chat message', (msg) => addMessage(msg));
 
-document.getElementById('send-btn').onclick = () => {
+// Выбор фото (предпросмотр)
+let selectedFile = null;
+document.getElementById('file-input').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    selectedFile = file;
+    document.getElementById('preview-img').src = URL.createObjectURL(file);
+    document.getElementById('preview-area').style.display = 'block';
+};
+
+document.getElementById('cancel-preview').onclick = () => {
+    selectedFile = null;
+    document.getElementById('preview-area').style.display = 'none';
+    document.getElementById('file-input').value = '';
+};
+
+// Отправка (текст или фото)
+document.getElementById('send-btn').onclick = async () => {
     const text = document.getElementById('message-input').value;
     const myAvatar = localStorage.getItem('myAvatar') || '';
-    if (text.trim()) {
+
+    if (selectedFile) {
+        // Отправка фото
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+        try {
+            const res = await fetch('/upload', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.url) {
+                socket.emit('chat message', { fileUrl: data.url, fileType: data.type, sender: myName, avatar: myAvatar });
+            }
+        } catch (err) {
+            alert("Ошибка загрузки фото.");
+        }
+        selectedFile = null;
+        document.getElementById('preview-area').style.display = 'none';
+        document.getElementById('file-input').value = '';
+    } else if (text.trim()) {
+        // Отправка текста
         socket.emit('chat message', { text: text, sender: myName, avatar: myAvatar });
         document.getElementById('message-input').value = '';
     }
-};
-
-document.getElementById('file-input').onchange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const formData = new FormData();
-    formData.append('file', file);
-    try {
-        const res = await fetch('/upload', { method: 'POST', body: formData });
-        const data = await res.json();
-        if (data.url) {
-            const myAvatar = localStorage.getItem('myAvatar') || '';
-            socket.emit('chat message', { fileUrl: data.url, fileType: data.type, sender: myName, avatar: myAvatar });
-        }
-    } catch (err) {
-        alert("Ошибка загрузки фото.");
-    }
-    e.target.value = '';
 };
 
 document.querySelectorAll('.emoji').forEach(span => {

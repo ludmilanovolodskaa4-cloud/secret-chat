@@ -2,7 +2,6 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const multer = require('multer');
-const path = require('path');
 const { Pool } = require('pg');
 
 const app = express();
@@ -27,7 +26,7 @@ pool.query(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS avatar TEXT`).catch(er
 
 app.use(express.static(__dirname + '/public'));
 
-// ХРАНИМ ФОТО В ПАМЯТИ
+// Храним фото в памяти, а не на диске
 const upload = multer({ storage: multer.memoryStorage() });
 
 const SECRET_PASSWORD = "пуся";

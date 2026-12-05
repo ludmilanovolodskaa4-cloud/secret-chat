@@ -37,9 +37,12 @@
             <button id="emoji-btn" style="background:none; border:none; font-size:24px; cursor:pointer; margin-right: 5px;">😊</button>
             <input type="text" id="message-input" placeholder="Сообщение...">
             <label for="file-input" id="file-label">📎</label>
-            <!-- Без capture, чтобы можно было выбрать из галереи -->
             <input type="file" id="file-input" accept="image/*" style="display:none;">
             <button id="send-btn">➤</button>
+        </div>
+        <div id="preview-area" style="display:none; padding: 10px; background: #fff; border-top: 1px solid #ccc;">
+            <img id="preview-img" style="max-height: 100px; border-radius: 10px;">
+            <button id="cancel-preview" style="margin-left: 10px; background: red; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Отмена</button>
         </div>
     </div>
 
