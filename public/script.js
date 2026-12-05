@@ -38,9 +38,19 @@ document.getElementById('login-btn').onclick = async () => {
 // Выбор аватарки
 document.querySelectorAll('.avatar-option').forEach(img => {
     img.onclick = () => {
-        localStorage.setItem('myAvatar', img.src);
-        document.getElementById('avatar-screen').style.display = 'none';
-        document.getElementById('chat-screen').style.display = 'flex';
+        img.classList.add('clicked'); // Увеличение
+        setTimeout(() => {
+            localStorage.setItem('myAvatar', img.src);
+            document.getElementById('avatar-screen').style.display = 'none';
+            document.getElementById('chat-screen').style.display = 'flex';
+            
+            // Настраиваем шапку
+            const headerAvatar = document.getElementById('header-avatar');
+            const headerName = document.getElementById('header-name');
+            headerAvatar.src = img.src;
+            headerAvatar.style.display = 'block';
+            headerName.textContent = myName;
+        }, 500); // 500 мс задержка, чтобы вы успели увидеть увеличение (можно поменять на 2000 для 2 секунд)
     };
 });
 
@@ -125,5 +135,19 @@ socket.on('typing', (name) => {
         window.typingTimer = setTimeout(() => {
             typingIndicator.style.display = 'none';
         }, 1500);
+    }
+});
+// --- КНОПКА ЭМОДЗИ ---
+const emojiBtn = document.getElementById('emoji-btn');
+const emojiPopup = document.getElementById('emoji-popup');
+
+emojiBtn.onclick = () => {
+    emojiPopup.style.display = emojiPopup.style.display === 'flex' ? 'none' : 'flex';
+};
+
+// Закрыть при клике мимо
+document.addEventListener('click', (e) => {
+    if (!emojiBtn.contains(e.target) && !emojiPopup.contains(e.target)) {
+        emojiPopup.style.display = 'none';
     }
 });

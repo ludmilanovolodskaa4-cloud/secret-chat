@@ -38,7 +38,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 app.use('/uploads', express.static('uploads'));
 
-const SECRET_PASSWORD = "12345"; // Твой пароль
+const SECRET_PASSWORD = "пуся"; // Твой пароль
 
 app.post('/login', express.json(), (req, res) => {
     if (req.body.password === SECRET_PASSWORD) {

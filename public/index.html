@@ -6,41 +6,57 @@
     <title>обезьяна? почему...</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <!-- Экран входа -->
+<body style="background-image: url('avatars/oboi.png'); background-size: cover; background-position: bottom center;">
+ <!-- Экран входа -->
     <div id="login-screen">
-        <h2>🔒 Вход</h2>
-        <input type="password" id="password-input" placeholder="Или вводи или нахуй иди. дэб">
-        <button id="login-btn">Вход только петрикам, остальные нахуй</button>
+        <h2>Вход</h2>
+        <input type="password" id="password-input" placeholder="Введите пароль">
+        <button id="login-btn">Войти</button>
         <p id="login-error" style="color:red;"></p>
     </div>
-        <!-- Экран выбора аватарки -->
+
+    <!-- Экран выбора аватарки -->
     <div id="avatar-screen" style="display:none; padding: 20px; text-align: center;">
-        <h3>Кто ты пидор или наш?</h3>
-        <div id="avatars-container" style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
-            <img src="avatars/avatar1.PNG" class="avatar-option" width="80" style="cursor:pointer; border-radius: 50%;">
-            <img src="avatars/avatar2.PNG" class="avatar-option" width="80" style="cursor:pointer; border-radius: 50%;">
-            <img src="avatars/avatar3.PNG" class="avatar-option" width="80" style="cursor:pointer; border-radius: 50%;">
+        <h3>Выберите аватарку</h3>
+        <div id="avatars-container" style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+            <!-- Размер увеличен до 120 -->
+            <img src="avatars/avatar1.PNG" class="avatar-option" width="120" style="cursor:pointer; border-radius: 50%;">
+            <img src="avatars/avatar2.PNG" class="avatar-option" width="120" style="cursor:pointer; border-radius: 50%;">
+            <img src="avatars/avatar3.PNG" class="avatar-option" width="120" style="cursor:pointer; border-radius: 50%;">
         </div>
     </div>
+
     <!-- Экран чата -->
     <div id="chat-screen" style="display:none;">
+        <!-- Шапка с именем и аватаркой -->
+        <div id="chat-header" style="background: rgba(255,255,255,0.8); padding: 10px; display: flex; align-items: center; border-bottom: 1px solid #ccc;">
+            <img id="header-avatar" src="" style="width: 40px; height: 40px; border-radius: 50%; margin-right: 10px; display: none;">
+            <span id="header-name" style="font-weight: bold; font-size: 18px;"></span>
+        </div>
+
         <div id="messages"></div>
-        <div id="typing-indicator" style="display:none; padding: 5px 10px; color: gray; font-style: italic; font-size: 16px;">суетит чета...</div>
+        
         <div id="input-area">
-            <input type="text" id="message-input" placeholder="Ну давай, ебашь...">
+            <!-- Кнопка смайликов -->
+            <button id="emoji-btn" style="background:none; border:none; font-size:24px; cursor:pointer; margin-right: 5px;">😊</button>
+            
+            <input type="text" id="message-input" placeholder="Сообщение...">
+            
             <label for="file-input" id="file-label">📎</label>
             <input type="file" id="file-input" accept="image/*,video/*" style="display:none;">
+            
             <button id="send-btn">➤</button>
-             <div id="emoji-panel">
-                <span class="emoji">😊</span>
-                <span class="emoji">😂</span>
-                <span class="emoji">❤️</span>
-                <span class="emoji">👍</span>
-                <span class="emoji">🔥</span>
-                <span class="emoji">😢</span>
-            </div>
         </div>
+    </div>
+
+    <!-- Всплывающее окно со смайликами -->
+    <div id="emoji-popup" style="display:none; position:fixed; bottom: 70px; right: 10px; background: white; padding: 10px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.2); z-index: 1000; flex-wrap: wrap; width: 200px;">
+        <span class="emoji" style="font-size: 24px; cursor:pointer; margin: 5px;">😊</span>
+        <span class="emoji" style="font-size: 24px; cursor:pointer; margin: 5px;">😂</span>
+        <span class="emoji" style="font-size: 24px; cursor:pointer; margin: 5px;">❤️</span>
+        <span class="emoji" style="font-size: 24px; cursor:pointer; margin: 5px;">👍</span>
+        <span class="emoji" style="font-size: 24px; cursor:pointer; margin: 5px;">🔥</span>
+        <span class="emoji" style="font-size: 24px; cursor:pointer; margin: 5px;">😢</span>
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
