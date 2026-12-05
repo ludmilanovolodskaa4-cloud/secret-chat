@@ -60,16 +60,17 @@ io.on('connection', (socket) => {
         if (!err) socket.emit('history', result.rows);
     });
 
-    socket.on('chat message', (data) => {
+     socket.on('chat message', (data) => {
         const { text, sender, fileUrl, fileType } = data;
-        // Только добавление, никакого удаления или изменения
         pool.query("INSERT INTO messages (text, sender, fileUrl, fileType) VALUES ($1, $2, $3, $4) RETURNING *", [text, sender, fileUrl, fileType], (err, result) => {
             if (!err) {
                 io.emit('chat message', result.rows[0]);
             }
         });
     });
-});
+    socket.on('typing', (name) => {
+        socket.broadcast.emit('typing', name);
+    });
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {

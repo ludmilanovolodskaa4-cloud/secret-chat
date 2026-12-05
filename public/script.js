@@ -1,5 +1,5 @@
 const socket = io();
-let myName = prompt("Как вас зовут? (Например: Аня или Катя)") || "Гость";
+let myName = prompt("Имя быстро свое черканул,черт") || "петричка";
 
 // --- ЗАЩИТА ОТ КОПИРОВАНИЯ И СКРИНШОТОВ ---
 document.addEventListener('copy', (e) => e.preventDefault());
