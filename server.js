@@ -25,7 +25,7 @@ pool.query(`CREATE TABLE IF NOT EXISTS messages (
     time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )`).catch(err => console.log(err));
 
-app.use(express.static('public'));
+app.use(express.static(__dirname + '/public'));
 
 // --- Временное хранение фото ---
 const storage = multer.diskStorage({
