@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>обезьяна? почему...</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Экран входа -->
+    <div id="login-screen">
+        <h2>🔒 Вход</h2>
+        <input type="password" id="password-input" placeholder="Введите пароль">
+        <button id="login-btn">Войти</button>
+        <p id="login-error" style="color:red;"></p>
+    </div>
+        <!-- Экран выбора аватарки -->
+    <div id="avatar-screen" style="display:none; padding: 20px; text-align: center;">
+        <h3>Выберите аватарку</h3>
+        <div id="avatars-container" style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+            <img src="avatars/avatar1.PNG" class="avatar-option" width="80" style="cursor:pointer; border-radius: 50%;">
+            <img src="avatars/avatar2.PNG" class="avatar-option" width="80" style="cursor:pointer; border-radius: 50%;">
+            <img src="avatars/avatar3.PNG" class="avatar-option" width="80" style="cursor:pointer; border-radius: 50%;">
+        </div>
+    </div>
+    <!-- Экран чата -->
+    <div id="chat-screen" style="display:none;">
+        <div id="messages"></div>
+        <div id="input-area">
+            <input type="text" id="message-input" placeholder="Сообщение...">
+            <label for="file-input" id="file-label">📎</label>
+            <input type="file" id="file-input" accept="image/*,video/*" style="display:none;">
+            <button id="send-btn">➤</button>
+             <div id="emoji-panel">
+                <span class="emoji">😊</span>
+                <span class="emoji">😂</span>
+                <span class="emoji">❤️</span>
+                <span class="emoji">👍</span>
+                <span class="emoji">🔥</span>
+                <span class="emoji">😢</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
