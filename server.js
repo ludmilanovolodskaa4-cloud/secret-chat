@@ -3,19 +3,22 @@ const http = require('http');
 const { Server } = require('socket.io');
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs'); // Для создания папки
 const { Pool } = require('pg');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-// Подключение к облачной базе Supabase
+// Создаем папку uploads, если ее нет (чтобы Render не падал)
+const dir = './uploads';
+if (!fs.existsSync(dir)){ fs.mkdirSync(dir); }
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
 });
 
-// Создаем таблицу (добавлена колонка avatar)
 pool.query(`CREATE TABLE IF NOT EXISTS messages (
     id SERIAL PRIMARY KEY,
     text TEXT,
@@ -25,13 +28,10 @@ pool.query(`CREATE TABLE IF NOT EXISTS messages (
     avatar TEXT,
     time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )`).catch(err => console.log(err));
-
-// Если таблица уже существовала, добавляем колонку avatar (на случай старой базы)
 pool.query(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS avatar TEXT`).catch(err => console.log(err));
 
 app.use(express.static(__dirname + '/public'));
 
-// --- Временное хранение фото ---
 const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, 'uploads/'),
     filename: (req, file, cb) => {
@@ -42,14 +42,11 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 app.use('/uploads', express.static('uploads'));
 
-const SECRET_PASSWORD = "пуся"; // Твой пароль
+const SECRET_PASSWORD = "пуся";
 
 app.post('/login', express.json(), (req, res) => {
-    if (req.body.password === SECRET_PASSWORD) {
-        res.json({ success: true });
-    } else {
-        res.json({ success: false });
-    }
+    if (req.body.password === SECRET_PASSWORD) res.json({ success: true });
+    else res.json({ success: false });
 });
 
 app.post('/upload', upload.single('file'), (req, res) => {
@@ -67,18 +64,12 @@ io.on('connection', (socket) => {
     socket.on('chat message', (data) => {
         const { text, sender, fileUrl, fileType, avatar } = data;
         pool.query("INSERT INTO messages (text, sender, fileUrl, fileType, avatar) VALUES ($1, $2, $3, $4, $5) RETURNING *", [text, sender, fileUrl, fileType, avatar], (err, result) => {
-            if (!err) {
-                io.emit('chat message', result.rows[0]);
-            }
+            if (!err) io.emit('chat message', result.rows[0]);
         });
     });
 
-    socket.on('typing', (name) => {
-        socket.broadcast.emit('typing', name);
-    });
+    socket.on('typing', (name) => { socket.broadcast.emit('typing', name); });
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, '0.0.0.0', () => {
-    console.log(`Сервер запущен!`);
-});
+server.listen(PORT, '0.0.0.0', () => { console.log(`Сервер запущен!`); });

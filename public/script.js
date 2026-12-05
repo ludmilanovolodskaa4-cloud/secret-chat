@@ -41,12 +41,11 @@ document.querySelectorAll('.avatar-option').forEach(img => {
     };
 });
 
-// Отрисовка сообщений (с возможностью удаления и редактирования)
+// Отрисовка
 function addMessage(msg) {
     const div = document.createElement('div');
     const isMe = msg.sender === myName;
     div.className = 'message-container ' + (isMe ? 'my-container' : 'their-container');
-    div.dataset.id = msg.id; // Сохраняем ID для удаления
     
     if (!isMe) {
         const av = document.createElement('img');
@@ -82,18 +81,14 @@ function addMessage(msg) {
         }
     }
 
-    // Меню для своих сообщений (правый клик / долгое нажатие)
     if (isMe) {
         content.addEventListener('contextmenu', (e) => {
             e.preventDefault();
-            const action = prompt("Введите 'удалить' чтобы убрать сообщение, или 'изменить' чтобы отредактировать текст:");
-            if (action === 'удалить') {
-                div.remove(); // Удаляем только на экране
-            } else if (action === 'изменить') {
-                const newText = prompt("Введите новый текст:", textDiv.textContent);
-                if (newText !== null) {
-                    textDiv.textContent = newText; // Меняем только на экране
-                }
+            const action = prompt("Введите 'удалить' чтобы убрать, или 'изменить' чтобы отредактировать:");
+            if (action === 'удалить') div.remove();
+            else if (action === 'изменить') {
+                const newText = prompt("Новый текст:", textDiv.textContent);
+                if (newText !== null) textDiv.textContent = newText;
             }
         });
     }
@@ -119,7 +114,7 @@ document.getElementById('send-btn').onclick = () => {
     }
 };
 
-// Отправка фото (исправлено)
+// Отправка фото (с проверкой ошибок)
 document.getElementById('file-input').onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -131,9 +126,11 @@ document.getElementById('file-input').onchange = async (e) => {
         if (data.url) {
             const myAvatar = localStorage.getItem('myAvatar') || '';
             socket.emit('chat message', { fileUrl: data.url, fileType: data.type, sender: myName, avatar: myAvatar });
+        } else {
+            alert("Сервер не принял файл.");
         }
     } catch (err) {
-        alert("Ошибка загрузки фото. Возможно, сервер перезагружается.");
+        alert("Ошибка сети при загрузке фото. Возможно, сервер спит.");
     }
     e.target.value = '';
 };
@@ -155,7 +152,7 @@ document.addEventListener('click', (e) => {
     if (!emojiBtn.contains(e.target) && !emojiPopup.contains(e.target)) emojiPopup.style.display = 'none';
 });
 
-// Индикатор печати
+// Печатает
 const messageInput = document.getElementById('message-input');
 const typingIndicator = document.getElementById('typing-indicator');
 messageInput.addEventListener('input', () => socket.emit('typing', myName));
