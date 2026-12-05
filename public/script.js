@@ -102,7 +102,36 @@ socket.on('history', (msgs) => {
 });
 socket.on('chat message', (msg) => addMessage(msg));
 
-// Выбор фото (предпросмотр)
+// --- ФУНКЦИЯ СЖАТИЯ ФОТО ---
+function compressImage(file, maxWidth, quality) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                // Сжимаем в JPEG с заданным качеством (0.6 = 60%)
+                resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+        };
+    });
+}
+
+// Выбор фото
 let selectedFile = null;
 document.getElementById('file-input').onchange = (e) => {
     const file = e.target.files[0];
@@ -118,32 +147,23 @@ document.getElementById('cancel-preview').onclick = () => {
     document.getElementById('file-input').value = '';
 };
 
-// Отправка (текст или фото)
+// Отправка (текст или сжатое фото)
 document.getElementById('send-btn').onclick = async () => {
     const text = document.getElementById('message-input').value;
     const myAvatar = localStorage.getItem('myAvatar') || '';
 
     if (selectedFile) {
-        // Отправка фото
-        const formData = new FormData();
-        formData.append('file', selectedFile);
-        try {
-            const res = await fetch('/upload', { method: 'POST', body: formData });
-            const data = await res.json();
-            if (data.url) {
-                socket.emit('chat message', { fileUrl: data.url, fileType: data.type, sender: myName, avatar: myAvatar });
-            } else {
-                alert("Сервер не принял фото: " + (data.error || "неизвестно"));
-            }
-        } catch (err) {
-            alert("Ошибка сети при отправке фото. Проверьте, не спит ли сервер Render.");
-            console.log(err);
-        }
+        // 1. Сжимаем фото (макс. ширина 600px, качество 60%)
+        const compressedBase64 = await compressImage(selectedFile, 600, 0.6);
+        
+        // 2. Отправляем в чат
+        socket.emit('chat message', { fileUrl: compressedBase64, fileType: 'image', sender: myName, avatar: myAvatar });
+        
+        // 3. Очищаем
         selectedFile = null;
         document.getElementById('preview-area').style.display = 'none';
         document.getElementById('file-input').value = '';
     } else if (text.trim()) {
-        // Отправка текста
         socket.emit('chat message', { text: text, sender: myName, avatar: myAvatar });
         document.getElementById('message-input').value = '';
     }
