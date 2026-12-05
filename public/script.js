@@ -1,23 +1,15 @@
 const socket = io();
 let myName = prompt("Имя быстро свое черканул,черт") || "петричка";
 
-// --- ЗАЩИТА ОТ КОПИРОВАНИЯ И СКРИНШОТОВ ---
+// --- ЗАЩИТА ---
 document.addEventListener('copy', (e) => e.preventDefault());
 document.addEventListener('cut', (e) => e.preventDefault());
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('selectstart', (e) => e.preventDefault());
+window.addEventListener('blur', () => { document.body.style.filter = 'blur(20px)'; document.body.style.opacity = '0.1'; });
+window.addEventListener('focus', () => { document.body.style.filter = 'none'; document.body.style.opacity = '1'; });
 
-// Защита от скриншота на Android
-window.addEventListener('blur', () => {
-    document.body.style.filter = 'blur(20px)';
-    document.body.style.opacity = '0.1';
-});
-window.addEventListener('focus', () => {
-    document.body.style.filter = 'none';
-    document.body.style.opacity = '1';
-});
-
-// Вход
+// Вход (с запоминанием профиля)
 document.getElementById('login-btn').onclick = async () => {
     const pwd = document.getElementById('password-input').value;
     const res = await fetch('/login', {
@@ -28,7 +20,18 @@ document.getElementById('login-btn').onclick = async () => {
     const data = await res.json();
     if (data.success) {
         document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('avatar-screen').style.display = 'block';
+        
+        // ПРОВЕРКА: Если аватарка уже выбрана ранее, пропускаем выбор
+        const savedAvatar = localStorage.getItem('myAvatar');
+        if (savedAvatar) {
+            document.getElementById('chat-screen').style.display = 'flex';
+            document.getElementById('header-avatar').src = savedAvatar;
+            document.getElementById('header-avatar').style.display = 'block';
+            document.getElementById('header-name').textContent = myName;
+        } else {
+            // Если не выбрана, показываем выбор
+            document.getElementById('avatar-screen').style.display = 'block';
+        }
     } else {
         document.getElementById('login-error').textContent = 'Неверный пароль!';
     }
@@ -39,15 +42,12 @@ document.querySelectorAll('.avatar-option').forEach(img => {
     img.onclick = () => {
         img.classList.add('clicked');
         setTimeout(() => {
-            localStorage.setItem('myAvatar', img.src);
+            localStorage.setItem('myAvatar', img.src); // Запоминаем навсегда
             document.getElementById('avatar-screen').style.display = 'none';
             document.getElementById('chat-screen').style.display = 'flex';
-            
-            const headerAvatar = document.getElementById('header-avatar');
-            const headerName = document.getElementById('header-name');
-            headerAvatar.src = img.src;
-            headerAvatar.style.display = 'block';
-            headerName.textContent = myName;
+            document.getElementById('header-avatar').src = img.src;
+            document.getElementById('header-avatar').style.display = 'block';
+            document.getElementById('header-name').textContent = myName;
         }, 500);
     };
 });
@@ -85,15 +85,11 @@ function addMessage(msg) {
         if (msg.fileType === 'image') {
             const img = document.createElement('img');
             img.src = msg.fileUrl;
-            img.style.maxWidth = '100%';
-            img.style.borderRadius = '10px';
             content.appendChild(img);
         } else {
             const vid = document.createElement('video');
             vid.src = msg.fileUrl;
             vid.controls = true;
-            vid.style.maxWidth = '100%';
-            vid.style.borderRadius = '10px';
             content.appendChild(vid);
         }
     }
@@ -135,7 +131,7 @@ document.getElementById('file-input').onchange = async (e) => {
     e.target.value = '';
 };
 
-// Эмодзи
+// Эмодзи и Печатает
 document.querySelectorAll('.emoji').forEach(span => {
     span.onclick = () => {
         const input = document.getElementById('message-input');
@@ -144,35 +140,21 @@ document.querySelectorAll('.emoji').forEach(span => {
     };
 });
 
-// --- ИНДИКАТОР ПЕЧАТИ ---
 const messageInput = document.getElementById('message-input');
 const typingIndicator = document.getElementById('typing-indicator');
-
-messageInput.addEventListener('input', () => {
-    socket.emit('typing', myName);
-});
-
+messageInput.addEventListener('input', () => socket.emit('typing', myName));
 socket.on('typing', (name) => {
     if (name !== myName) {
         typingIndicator.style.display = 'block';
-        typingIndicator.textContent = name + ' суетит чета...';
+        typingIndicator.textContent = name + ' печатает...';
         clearTimeout(window.typingTimer);
-        window.typingTimer = setTimeout(() => {
-            typingIndicator.style.display = 'none';
-        }, 1500);
+        window.typingTimer = setTimeout(() => { typingIndicator.style.display = 'none'; }, 1500);
     }
 });
 
-// --- КНОПКА ЭМОДЗИ ---
 const emojiBtn = document.getElementById('emoji-btn');
 const emojiPopup = document.getElementById('emoji-popup');
-
-emojiBtn.onclick = () => {
-    emojiPopup.style.display = emojiPopup.style.display === 'flex' ? 'none' : 'flex';
-};
-
+emojiBtn.onclick = () => { emojiPopup.style.display = emojiPopup.style.display === 'flex' ? 'none' : 'flex'; };
 document.addEventListener('click', (e) => {
-    if (!emojiBtn.contains(e.target) && !emojiPopup.contains(e.target)) {
-        emojiPopup.style.display = 'none';
-    }
+    if (!emojiBtn.contains(e.target) && !emojiPopup.contains(e.target)) emojiPopup.style.display = 'none';
 });
