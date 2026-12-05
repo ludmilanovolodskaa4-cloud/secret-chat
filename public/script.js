@@ -17,6 +17,7 @@ window.addEventListener('focus', () => {
     document.body.style.opacity = '1';
 });
 
+
 // Вход
 document.getElementById('login-btn').onclick = async () => {
     const pwd = document.getElementById('password-input').value;
