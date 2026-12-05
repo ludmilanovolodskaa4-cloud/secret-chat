@@ -1,7 +1,6 @@
 const socket = io();
 let myName = prompt("Имя быстро свое черканул,черт") || "петричка";
 
-// --- ЗАЩИТА ---
 document.addEventListener('copy', (e) => e.preventDefault());
 document.addEventListener('cut', (e) => e.preventDefault());
 document.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -9,7 +8,6 @@ document.addEventListener('selectstart', (e) => e.preventDefault());
 window.addEventListener('blur', () => { document.body.style.filter = 'blur(20px)'; document.body.style.opacity = '0.1'; });
 window.addEventListener('focus', () => { document.body.style.filter = 'none'; document.body.style.opacity = '1'; });
 
-// Вход
 document.getElementById('login-btn').onclick = async () => {
     const pwd = document.getElementById('password-input').value;
     const res = await fetch('/login', {
@@ -26,7 +24,6 @@ document.getElementById('login-btn').onclick = async () => {
     }
 };
 
-// Выбор аватарки
 document.querySelectorAll('.avatar-option').forEach(img => {
     img.onclick = () => {
         img.classList.add('clicked');
@@ -41,7 +38,6 @@ document.querySelectorAll('.avatar-option').forEach(img => {
     };
 });
 
-// Отрисовка
 function addMessage(msg) {
     const div = document.createElement('div');
     const isMe = msg.sender === myName;
@@ -81,16 +77,26 @@ function addMessage(msg) {
         }
     }
 
+    // Для телефона: долгое нажатие (500мс) вызывает меню
     if (isMe) {
-        content.addEventListener('contextmenu', (e) => {
-            e.preventDefault();
+        let pressTimer = null;
+        const showMenu = (e) => {
+            if (e) e.preventDefault();
             const action = prompt("Введите 'удалить' чтобы убрать, или 'изменить' чтобы отредактировать:");
             if (action === 'удалить') div.remove();
             else if (action === 'изменить') {
                 const newText = prompt("Новый текст:", textDiv.textContent);
                 if (newText !== null) textDiv.textContent = newText;
             }
+        };
+
+        content.addEventListener('contextmenu', showMenu); // Для компьютера
+        
+        content.addEventListener('touchstart', (e) => {
+            pressTimer = setTimeout(() => showMenu(e), 500);
         });
+        content.addEventListener('touchend', () => clearTimeout(pressTimer));
+        content.addEventListener('touchmove', () => clearTimeout(pressTimer));
     }
 
     div.appendChild(content);
@@ -104,7 +110,6 @@ socket.on('history', (msgs) => {
 });
 socket.on('chat message', (msg) => addMessage(msg));
 
-// Отправка текста
 document.getElementById('send-btn').onclick = () => {
     const text = document.getElementById('message-input').value;
     const myAvatar = localStorage.getItem('myAvatar') || '';
@@ -114,7 +119,6 @@ document.getElementById('send-btn').onclick = () => {
     }
 };
 
-// Отправка фото (с проверкой ошибок)
 document.getElementById('file-input').onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -126,16 +130,13 @@ document.getElementById('file-input').onchange = async (e) => {
         if (data.url) {
             const myAvatar = localStorage.getItem('myAvatar') || '';
             socket.emit('chat message', { fileUrl: data.url, fileType: data.type, sender: myName, avatar: myAvatar });
-        } else {
-            alert("Сервер не принял файл.");
         }
     } catch (err) {
-        alert("Ошибка сети при загрузке фото. Возможно, сервер спит.");
+        alert("Ошибка загрузки фото. Попробуй еще раз.");
     }
     e.target.value = '';
 };
 
-// Смайлики
 document.querySelectorAll('.emoji').forEach(span => {
     span.onclick = () => {
         const input = document.getElementById('message-input');
@@ -152,7 +153,6 @@ document.addEventListener('click', (e) => {
     if (!emojiBtn.contains(e.target) && !emojiPopup.contains(e.target)) emojiPopup.style.display = 'none';
 });
 
-// Печатает
 const messageInput = document.getElementById('message-input');
 const typingIndicator = document.getElementById('typing-indicator');
 messageInput.addEventListener('input', () => socket.emit('typing', myName));

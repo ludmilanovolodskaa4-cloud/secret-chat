@@ -3,16 +3,11 @@ const http = require('http');
 const { Server } = require('socket.io');
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs'); // Для создания папки
 const { Pool } = require('pg');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
-
-// Создаем папку uploads, если ее нет (чтобы Render не падал)
-const dir = './uploads';
-if (!fs.existsSync(dir)){ fs.mkdirSync(dir); }
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -32,15 +27,8 @@ pool.query(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS avatar TEXT`).catch(er
 
 app.use(express.static(__dirname + '/public'));
 
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, 'uploads/'),
-    filename: (req, file, cb) => {
-        const unique = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, unique + path.extname(file.originalname));
-    }
-});
-const upload = multer({ storage: storage });
-app.use('/uploads', express.static('uploads'));
+// ХРАНИМ ФОТО В ПАМЯТИ (чтобы Render их не стирал)
+const upload = multer({ storage: multer.memoryStorage() });
 
 const SECRET_PASSWORD = "пуся";
 
@@ -49,10 +37,15 @@ app.post('/login', express.json(), (req, res) => {
     else res.json({ success: false });
 });
 
+// Отдаём фото прямо из памяти
 app.post('/upload', upload.single('file'), (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'Файл не загружен' });
-    const fileUrl = '/uploads/' + req.file.filename;
+    
+    // Превращаем файл в base64 строку, которую можно хранить в базе
+    const base64Image = req.file.buffer.toString('base64');
+    const fileUrl = `data:${req.file.mimetype};base64,${base64Image}`;
     const fileType = req.file.mimetype.startsWith('image') ? 'image' : 'video';
+    
     res.json({ url: fileUrl, type: fileType });
 });
 

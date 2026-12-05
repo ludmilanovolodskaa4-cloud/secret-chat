@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Экран входа -->
     <div id="login-screen">
         <h2>🔒 Вход</h2>
         <img src="vxod.gif" style="width: 100%; max-width: 250px; display: block; margin: 20px auto 30px auto;">
@@ -16,7 +15,6 @@
         <p id="login-error" style="color:red;"></p>
     </div>
 
-    <!-- Экран выбора аватарки -->
     <div id="avatar-screen" style="display:none; padding: 20px; text-align: center;">
         <h3>Выберите аватарку</h3>
         <div id="avatars-container" style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
@@ -26,9 +24,7 @@
         </div>
     </div>
 
-    <!-- Экран чата -->
     <div id="chat-screen" style="display:none;">
-        <!-- Плашка профиля поверх обоев -->
         <div id="chat-header" style="position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 20px; display: flex; align-items: center; z-index: 10; backdrop-filter: blur(5px); box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
             <img id="header-avatar" src="" style="width: 30px; height: 30px; border-radius: 50%; margin-right: 8px; display: none; object-fit: cover;">
             <span id="header-name" style="font-weight: bold; font-size: 14px; color: #333;"></span>
@@ -41,7 +37,8 @@
             <button id="emoji-btn" style="background:none; border:none; font-size:24px; cursor:pointer; margin-right: 5px;">😊</button>
             <input type="text" id="message-input" placeholder="Сообщение...">
             <label for="file-input" id="file-label">📎</label>
-            <input type="file" id="file-input" accept="image/*,video/*" style="display:none;">
+            <!-- capture="filesystem" помогает открыть галерею на телефоне -->
+            <input type="file" id="file-input" accept="image/*" capture="filesystem" style="display:none;">
             <button id="send-btn">➤</button>
         </div>
     </div>
