@@ -9,7 +9,7 @@ document.addEventListener('selectstart', (e) => e.preventDefault());
 window.addEventListener('blur', () => { document.body.style.filter = 'blur(20px)'; document.body.style.opacity = '0.1'; });
 window.addEventListener('focus', () => { document.body.style.filter = 'none'; document.body.style.opacity = '1'; });
 
-// Вход (теперь ВСЕГДА показывает выбор аватарки)
+// Вход
 document.getElementById('login-btn').onclick = async () => {
     const pwd = document.getElementById('password-input').value;
     const res = await fetch('/login', {
@@ -20,7 +20,7 @@ document.getElementById('login-btn').onclick = async () => {
     const data = await res.json();
     if (data.success) {
         document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('avatar-screen').style.display = 'block'; // Всегда показываем выбор
+        document.getElementById('avatar-screen').style.display = 'block';
     } else {
         document.getElementById('login-error').textContent = 'Неверный пароль!';
     }
@@ -41,11 +41,12 @@ document.querySelectorAll('.avatar-option').forEach(img => {
     };
 });
 
-// Отрисовка
+// Отрисовка сообщений (с возможностью удаления и редактирования)
 function addMessage(msg) {
     const div = document.createElement('div');
     const isMe = msg.sender === myName;
     div.className = 'message-container ' + (isMe ? 'my-container' : 'their-container');
+    div.dataset.id = msg.id; // Сохраняем ID для удаления
     
     if (!isMe) {
         const av = document.createElement('img');
@@ -63,12 +64,10 @@ function addMessage(msg) {
     nameSpan.style.color = isMe ? '#007bff' : '#e53935';
     content.appendChild(nameSpan);
 
-    if (msg.text) {
-        const p = document.createElement('div');
-        p.className = 'message-text';
-        p.textContent = msg.text;
-        content.appendChild(p);
-    }
+    const textDiv = document.createElement('div');
+    textDiv.className = 'message-text';
+    textDiv.textContent = msg.text || '';
+    content.appendChild(textDiv);
 
     if (msg.fileUrl) {
         if (msg.fileType === 'image') {
@@ -81,6 +80,22 @@ function addMessage(msg) {
             vid.controls = true;
             content.appendChild(vid);
         }
+    }
+
+    // Меню для своих сообщений (правый клик / долгое нажатие)
+    if (isMe) {
+        content.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            const action = prompt("Введите 'удалить' чтобы убрать сообщение, или 'изменить' чтобы отредактировать текст:");
+            if (action === 'удалить') {
+                div.remove(); // Удаляем только на экране
+            } else if (action === 'изменить') {
+                const newText = prompt("Введите новый текст:", textDiv.textContent);
+                if (newText !== null) {
+                    textDiv.textContent = newText; // Меняем только на экране
+                }
+            }
+        });
     }
 
     div.appendChild(content);
@@ -104,32 +119,35 @@ document.getElementById('send-btn').onclick = () => {
     }
 };
 
-// Отправка фото
+// Отправка фото (исправлено)
 document.getElementById('file-input').onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const formData = new FormData();
     formData.append('file', file);
-    const res = await fetch('/upload', { method: 'POST', body: formData });
-    const data = await res.json();
-    if (data.url) {
-        const myAvatar = localStorage.getItem('myAvatar') || '';
-        socket.emit('chat message', { fileUrl: data.url, fileType: data.type, sender: myName, avatar: myAvatar });
+    try {
+        const res = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.url) {
+            const myAvatar = localStorage.getItem('myAvatar') || '';
+            socket.emit('chat message', { fileUrl: data.url, fileType: data.type, sender: myName, avatar: myAvatar });
+        }
+    } catch (err) {
+        alert("Ошибка загрузки фото. Возможно, сервер перезагружается.");
     }
     e.target.value = '';
 };
 
-// Смайлики (закрываются при выборе)
+// Смайлики
 document.querySelectorAll('.emoji').forEach(span => {
     span.onclick = () => {
         const input = document.getElementById('message-input');
         input.value += span.textContent;
         input.focus();
-        document.getElementById('emoji-popup').style.display = 'none'; // Закрываем
+        document.getElementById('emoji-popup').style.display = 'none';
     };
 });
 
-// Кнопка смайликов
 const emojiBtn = document.getElementById('emoji-btn');
 const emojiPopup = document.getElementById('emoji-popup');
 emojiBtn.onclick = () => { emojiPopup.style.display = emojiPopup.style.display === 'flex' ? 'none' : 'flex'; };
