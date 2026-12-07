@@ -1,12 +1,11 @@
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
-const multer = require('multer');
 const { Pool } = require('pg');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server); // <-- ВОТ ЭТА СТРОКА
+const io = new Server(server);
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -26,11 +25,19 @@ pool.query(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS avatar TEXT`).catch(er
 
 app.use(express.static(__dirname + '/public'));
 
-const SECRET_PASSWORD = "пуся";
+// ПАРОЛИ
+const USERS = {
+    "Люда": "12345",
+    "Карина": "54321"
+};
 
 app.post('/login', express.json(), (req, res) => {
-    if (req.body.password === SECRET_PASSWORD) res.json({ success: true });
-    else res.json({ success: false });
+    const { name, password } = req.body;
+    if (USERS[name] && USERS[name] === password) {
+        res.json({ success: true, name: name });
+    } else {
+        res.json({ success: false });
+    }
 });
 
 io.on('connection', (socket) => {

@@ -7,16 +7,15 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Экран входа -->
     <div id="login-screen">
         <h2>🔒 Вход</h2>
         <img src="vxod.gif" style="width: 100%; max-width: 250px; display: block; margin: 20px auto 30px auto;">
+        <input type="text" id="name-input" placeholder="Кто ты? (Имя)" style="margin-bottom: 10px;">
         <input type="password" id="password-input" placeholder="Введите пароль">
         <button id="login-btn">Войти</button>
         <p id="login-error" style="color:red;"></p>
     </div>
 
-    <!-- Экран выбора аватарки -->
     <div id="avatar-screen" style="display:none; padding: 20px; text-align: center;">
         <h3>Выберите аватарку</h3>
         <div id="avatars-container" style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
@@ -26,13 +25,13 @@
         </div>
     </div>
 
-    <!-- Экран чата -->
     <div id="chat-screen" style="display:none;">
-        <!-- Плашка профиля поверх обоев -->
         <div id="chat-header" style="position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 20px; display: flex; align-items: center; z-index: 10; backdrop-filter: blur(5px); box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
             <img id="header-avatar" src="" style="width: 30px; height: 30px; border-radius: 50%; margin-right: 8px; display: none; object-fit: cover;">
             <span id="header-name" style="font-weight: bold; font-size: 14px; color: #333;"></span>
         </div>
+
+        <div id="unread-badge" style="display:none; position: absolute; top: 20px; right: 20px; background: red; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px; z-index: 10;">Новое сообщение</div>
 
         <div id="messages"></div>
         <div id="typing-indicator" style="display:none; padding: 5px 10px; color: gray; font-style: italic; font-size: 14px; background: rgba(255,255,255,0.5);">Кто-то печатает...</div>
@@ -45,14 +44,14 @@
             <button id="send-btn">➤</button>
         </div>
 
-        <!-- Предпросмотр фото -->
         <div id="preview-area" style="display:none; padding: 10px; background: #fff; border-top: 1px solid #ccc;">
             <img id="preview-img" style="max-height: 100px; border-radius: 10px;">
             <button id="cancel-preview" style="margin-left: 10px; background: red; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Отмена</button>
         </div>
+        
+        <button id="scroll-down-btn" style="display:none; position: absolute; bottom: 80px; right: 20px; background: #007bff; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 20px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.3); z-index: 20;">⬇</button>
     </div>
 
-    <!-- Смайлики -->
     <div id="emoji-popup" style="display:none; position:fixed; bottom: 70px; right: 10px; background: white; padding: 10px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.2); z-index: 1000; flex-wrap: wrap; width: 200px;">
         <span class="emoji" style="font-size: 24px; cursor:pointer; margin: 5px;">😊</span>
         <span class="emoji" style="font-size: 24px; cursor:pointer; margin: 5px;">😂</span>

@@ -1,6 +1,6 @@
 body { font-family: sans-serif; margin: 0; padding: 0; background: #f0f0f0; height: 100vh; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
 #login-screen { padding: 40px 20px; text-align: center; background: rgba(255, 255, 255, 0.85); border-radius: 15px; margin: 50px auto; max-width: 400px; }
-#login-screen input { padding: 15px; font-size: 18px; width: 80%; max-width: 300px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; }
+#login-screen input { padding: 15px; font-size: 18px; width: 80%; max-width: 300px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; display: block; margin-left: auto; margin-right: auto; }
 #login-screen button { padding: 15px 30px; font-size: 18px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
 
 #chat-screen { display: flex; flex-direction: column; height: 100vh; position: relative; }
