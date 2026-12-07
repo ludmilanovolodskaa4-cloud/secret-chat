@@ -23,7 +23,7 @@ pool.query(`CREATE TABLE IF NOT EXISTS messages (
 )`).catch(err => console.log(err));
 pool.query(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS avatar TEXT`).catch(err => console.log(err));
 
-app.use(express.static(__dirname + '/public'));
+app.use(express.static('public'));
 
 // ПАРОЛИ
 const USERS = {
